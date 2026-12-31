@@ -2,81 +2,119 @@
 
 > A MoonBit toolkit for pitch analysis and vocal training.
 
-Pitch Trainer 是一个面向声乐学习者的开源音准评估工具，计划使用 MoonBit 实现核心音频分析与练习评估逻辑。它的目标不是单纯识别音高，而是帮助练习者理解自己的音准偏差，并通过可解释的反馈改善演唱。
+Pitch Trainer 是面向声乐学习者的开源工具库。它不仅检测单声道音频的基频，还将检测结果转化成可解释的音准和稳定性反馈，帮助练习者发现问题。
 
-## 项目背景
+## 核心功能
 
-初学者进行声乐练习时，往往很难判断自己唱得偏高、偏低，或者长音是否稳定。本项目希望提供轻量、可复用、易于测试的音准分析能力，为声乐练习工具及其他音频应用提供基础模块。
+- **音高检测**：对归一化单声道 PCM 帧进行去直流处理、归一化自相关和峰值插值，估计约 60–1000 Hz 的基频。静音、过短、无效或周期性较弱的帧返回 `None`。
+- **音准评估**：计算相对目标音高的音分偏差，默认 ±10 cent 内为 in tune，正负偏差分别为 sharp 与 flat。
+- **长音稳定性**：统计有效音高帧数、平均偏差、平均绝对偏差、音高波动范围及音准合格帧数。
+- **练习对比**：对相同目标音高的两次练习，比较平均绝对偏差的改善量。
 
-## 计划实现的功能
+## 适用场景
 
-- 音高检测：从单声道音频样本中估计基础频率。
-- 音准评估：将检测频率与目标频率比较，计算音分（cent）偏差，并判断偏高或偏低。
-- 稳定性分析：根据连续音高样本评估长音的波动情况。
-- 练习反馈：输出可理解的结果和统计信息。
+1. 单音练习：判断音准偏高还是偏低。
+2. 长音练习：同时观察波动范围和有效发声帧数。
+3. 重复练习：比较同一目标音高的不同练习记录。
 
-## 使用场景
+## 安装与运行
 
-1. **单音练习**：判断演唱音高与目标音高之间的差距。
-2. **长音练习**：分析音高在持续发声过程中的稳定性。
-3. **重复练习**：比较不同练习记录，观察音准是否改善。
-
-## 技术设计
-
-核心算法与数据结构使用 MoonBit 实现，保持分析逻辑与用户界面分离，便于在命令行工具、其他应用或教学网页中复用。音高检测可在许可允许的情况下使用已有的 MoonBit 数字信号处理库，本项目的新增重点是面向声乐练习的音准评估和反馈逻辑。
-
-音准偏差的基本计算公式为：
-
-$$c = 1200\log_2\left(\frac{f_{actual}}{f_{target}}\right)$$
-
-其中，正值代表音高偏高，负值代表偏低。
-
-## 示例（预期行为）
-
-以标准音 A4（440 Hz）为目标：
-
-| 检测频率 | 预期音准偏差 | 评价 |
-| --- | --- | --- |
-| 440 Hz | 0 cent | 与目标一致 |
-| 445 Hz | 约 +19.6 cent | 偏高 |
-| 435 Hz | 约 -19.8 cent | 偏低 |
-
-上述示例描述的是项目计划实现的行为，不代表当前代码已经通过测试。
-
-## 开发环境与运行方式
-
-计划使用 MoonBit 1.0.0-rc3 或更高版本。项目初始化完成后，在仓库根目录使用以下命令检查、构建与测试：
+需要 [MoonBit 工具链](https://www.moonbitlang.com/download)，赛事版本要求为 `moonc >= 1.0.0-rc3`。
 
 ```bash
-moon version
+git clone https://github.com/truth798/pitch-trainer.git
+cd pitch-trainer
+moonc -v
 moon check
 moon build
 moon test
+moon run cmd/main
 ```
 
-实际安装步骤、调用接口与可运行示例将在实现完成后补充，以仓库中的真实代码为准。
+可运行示例位于 `cmd/main/main.mbt`，不需要任何外部音频文件。它生成一个 440 Hz 纯音 PCM 帧，并演示对频率序列的评价。
 
-## 测试与持续集成
+## 示例结果
 
-计划覆盖准确音高、偏高、偏低、静音、无效输入以及稳定和不稳定长音等核心情况，并通过 GitHub Actions 自动执行代码检查、构建和测试。
+在 GitHub Actions 上使用 `moonc v1.0.0-rc3` 的实际运行结果（摘录）：
 
-## 开发进度
+```text
+Pitch Trainer - A4 practice (440 Hz)
+Detected test tone: 440.0227372130382 Hz
+440 Hz: 0 cents (in tune)
+445 Hz: 19.562174794920395 cents (sharp)
+435 Hz: -19.785747346283244 cents (flat)
+Unvoiced frame
+Voiced frames: 3/4
+Mean absolute error: 13.11597404706788 cents
+Pitch spread: 39.34792214120364 cents
+In-tune frames: 1
+```
 
-- [x] 确定项目目标与应用场景
-- [ ] 初始化 MoonBit 项目
-- [ ] 实现音准评估与稳定性分析
-- [ ] 补充可运行示例及核心测试
-- [ ] 配置 GitHub Actions
-- [ ] 发布至 Mooncakes
+音分计算公式是：
 
-本项目正在开发中。功能完成情况、测试结果和发布状态将随代码更新如实记录。
+$$c = 1200\log_2\left(\frac{f_{actual}}{f_{target}}\right)$$
 
-## 开源协议
+绝对误差越小，代表整体更接近目标音高；波动范围越小，说明长音越稳定。静音帧不计入误差均值，但保留在总帧数中，不应只看平均误差。
 
-本项目采用 MIT License。引用的第三方库及其他资源遵循其原有许可证。测试素材仅使用原创或具有适当授权的内容，不公开私人录音或未经授权的歌曲。
+## 库接口
 
-## 参考与致谢
+在依赖中导入模块的根包 `truth798/pitch-trainer`，可在 `moon.pkg` 中给它设置别名：
 
-- [MoonBit](https://www.moonbitlang.com/)
-- [Mooncakes](https://mooncakes.io/)
-- [moondsp](https://mooncakes.io/docs/moonbitstack/moondsp) — MoonBit 数字信号处理库，可作为音高检测的技术参考。
+```moonbit
+import {
+  "truth798/pitch-trainer" @pitch,
+}
+```
+
+核心 API：
+
+| 函数 | 用途 |
+| --- | --- |
+| `detect_pitch(samples, sample_rate)` | 从一帧归一化 PCM 样本检测基频（Hz） |
+| `cents_error(actual, target)` | 计算音分偏差，无效输入返回 None |
+| `feedback(error)` | 返回 sharp、flat、in tune 或 invalid |
+| `evaluate(frequencies, target)` | 分析连续频率，0 表示无声 |
+| `evaluate_pcm(samples, sample_rate, frame_size, target)` | 将完整 PCM 序列切帧并评价 |
+| `improvement(previous, current)` | 同一目标下平均绝对误差的改善量 |
+
+```moonbit
+fn main {
+  match @pitch.cents_error(445.0, 440.0) {
+    Some(error) => println(@pitch.feedback(error))
+    None => println("Invalid pitch")
+  }
+}
+```
+
+`evaluate` 与 `evaluate_pcm` 返回 `PracticeReport?`。报告包含总帧数、有效帧数、平均偏差、平均绝对偏差、波动范围和音准合格帧数。
+
+## 项目结构
+
+- `pitch-trainer.mbt`：核心库
+- `pitch-trainer_wbtest.mbt`：核心功能测试
+- `cmd/main/`：可运行示例
+- `moon.mod`、`moon.pkg`：模块和包配置
+- `.github/workflows/stable_check.yml`：持续集成
+- `LICENSE`：MIT 许可证
+
+## 测试及持续集成
+
+GitHub Actions 自动执行 `moon check --deny-warn`、`moon build`、`moon test` 和示例运行。
+
+首个经过验证的实现共 8 组测试，覆盖标准音和八度、偏高偏低、无效频率、静音、稳定与不稳定长音、练习比较、纯音检测、分帧评估。全部通过。
+
+- [自动检查运行记录](https://github.com/truth798/pitch-trainer/actions/runs/52934600464)
+
+## 范围与限制
+
+这是一个可复用的 **单声道音准评估库**，不包含麦克风录制、WAV 解码、复音或伴奏分离、实时 UI。调用者需提供归一化至 [-1, 1] 的 PCM，或已检测的频率序列；支持 2–192 kHz 采样率和 8–32768 样本的帧（帧长必须能覆盖至少两个周期）。稳定性以音分范围衡量，不区分自然颤音与控制不稳。当前用可复现的合成纯音测试，真实人声与噪声下的效果仍待进一步验证。
+
+## 开源协议与相关工作
+
+MIT License。核心实现使用 MoonBit 标准库，无第三方运行时依赖。测试仅使用程序生成的单频测试信号，不包含任何私人录音或受版权保护的歌曲。
+
+相关生态：[MoonBit](https://www.moonbitlang.com/)、[Mooncakes](https://mooncakes.io/)、[moondsp](https://mooncakes.io/docs/moonbitstack/moondsp)（相关信号处理库，本项目未复制其实现）。
+
+## 发布状态
+
+版本 0.1.0；Mooncakes 发布待完成。
