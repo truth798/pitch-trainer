@@ -21,11 +21,17 @@ pub fn cents_error(actual : Double, target : Double) -> Double? {
 ///|
 /// Classify pitch with a 10-cent inclusive tolerance.
 pub fn feedback(error : Double) -> String {
-  if error.is_nan() || error.is_inf() {
+  feedback_with_tolerance(error, 10.0)
+}
+
+///|
+/// Classify pitch using a nonnegative, finite tolerance in cents.
+pub fn feedback_with_tolerance(error : Double, tolerance : Double) -> String {
+  if error.is_nan() || error.is_inf() || tolerance.is_nan() || tolerance.is_inf() || tolerance < 0.0 {
     "invalid"
-  } else if error > 10.0 {
+  } else if error > tolerance {
     "sharp"
-  } else if error < -10.0 {
+  } else if error < -tolerance {
     "flat"
   } else {
     "in tune"
@@ -36,6 +42,15 @@ pub fn feedback(error : Double) -> String {
 /// Evaluate a sequence of estimated frequencies. Zero or invalid frames are unvoiced.
 /// Return None when the target is invalid or no voiced frames remain.
 pub fn evaluate(frequencies : Array[Double], target : Double) -> PracticeReport? {
+  evaluate_with_tolerance(frequencies, target, 10.0)
+}
+
+///|
+/// Evaluate frequency frames using the supplied inclusive tolerance in cents.
+pub fn evaluate_with_tolerance(frequencies : Array[Double], target : Double, tolerance : Double) -> PracticeReport? {
+  if tolerance < 0.0 || tolerance.is_nan() || tolerance.is_inf() {
+    return None
+  }
   let mut count = 0
   let mut in_tune = 0
   let mut sum = 0.0
@@ -55,7 +70,7 @@ pub fn evaluate(frequencies : Array[Double], target : Double) -> PracticeReport?
         count = count + 1
         sum = sum + error
         abs_sum = abs_sum + error.abs()
-        if error.abs() <= 10.0 {
+        if error.abs() <= tolerance {
           in_tune = in_tune + 1
         }
       }
@@ -149,6 +164,15 @@ pub fn detect_pitch(samples : Array[Double], sample_rate : Int) -> Double? {
 /// Analyze consecutive non-overlapping frames of normalized PCM samples.
 /// A frame with no reliable pitch is counted as unvoiced.
 pub fn evaluate_pcm(samples : Array[Double], sample_rate : Int, frame_size : Int, target : Double) -> PracticeReport? {
+  evaluate_pcm_with_tolerance(samples, sample_rate, frame_size, target, 10.0)
+}
+
+///|
+/// Evaluate PCM with a caller-supplied pitch tolerance in cents.
+pub fn evaluate_pcm_with_tolerance(samples : Array[Double], sample_rate : Int, frame_size : Int, target : Double, tolerance : Double) -> PracticeReport? {
+  if tolerance < 0.0 || tolerance.is_nan() || tolerance.is_inf() {
+    return None
+  }
   if frame_size < 8 || frame_size > 32768 || samples.length() < frame_size {
     return None
   }
@@ -165,7 +189,7 @@ pub fn evaluate_pcm(samples : Array[Double], sample_rate : Int, frame_size : Int
     })
     start = start + frame_size
   }
-  evaluate(frequencies, target)
+  evaluate_with_tolerance(frequencies, target, tolerance)
 }
 
 ///|

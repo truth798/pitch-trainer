@@ -121,3 +121,29 @@ test "reject non-normalized samples" {
   samples[0] = 2.0
   assert_true(detect_pitch(samples, 8000) is None)
 }
+
+///|
+test "custom tolerance supports beginner and precise practice" {
+  assert_eq(feedback_with_tolerance(19.0, 20.0), "in tune")
+  assert_eq(feedback_with_tolerance(19.0, 10.0), "sharp")
+  assert_eq(feedback_with_tolerance(-19.0, 10.0), "flat")
+  assert_eq(feedback_with_tolerance(0.0, -1.0), "invalid")
+  assert_true(evaluate_with_tolerance([440.0], 440.0, -1.0) is None)
+  match (evaluate_with_tolerance([440.0, 445.0], 440.0, 10.0), evaluate_with_tolerance([440.0, 445.0], 440.0, 20.0)) {
+    (Some(strict), Some(relaxed)) => {
+      assert_eq(strict.in_tune_frames, 1)
+      assert_eq(relaxed.in_tune_frames, 2)
+      assert_true((strict.mean_absolute_error - relaxed.mean_absolute_error).abs() < 0.001)
+    }
+    _ => assert_true(false)
+  }
+}
+
+///|
+test "PCM custom tolerance" {
+  match evaluate_pcm_with_tolerance(sine(445.0, 512), 8000, 512, 440.0, 30.0) {
+    Some(report) => assert_eq(report.in_tune_frames, 1)
+    None => assert_true(false)
+  }
+  assert_true(evaluate_pcm_with_tolerance(sine(440.0, 512), 8000, 512, 440.0, -1.0) is None)
+}
