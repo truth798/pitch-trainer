@@ -1,5 +1,6 @@
-// import {
-//   "truth798/pitch-trainer" @lib,
-// }
+import {
+  "truth798/pitch-trainer" @lib,
+  "moonbitlang/core/math",
+}
 
 pkgtype(kind: "executable")
