@@ -117,4 +117,19 @@ MIT License。核心实现使用 MoonBit 标准库，无第三方运行时依赖
 
 ## 发布状态
 
-版本 0.1.0；Mooncakes 发布待完成。
+版本 **0.1.0 已发布至 Mooncakes**（2026-12-31）。
+
+- [Mooncakes 包页面](https://mooncakes.io/docs/truth798/pitch-trainer)
+- [GitHub 源码](https://github.com/truth798/pitch-trainer)
+
+在另一个 MoonBit 项目中安装此库：
+
+```bash
+moon add truth798/pitch-trainer@0.1.0
+```
+
+查询版本：
+
+```bash
+moon view truth798/pitch-trainer@0.1.0
+```
