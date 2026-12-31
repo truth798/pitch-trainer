@@ -1,0 +1,5 @@
+// import {
+//   "truth798/pitch-trainer" @lib,
+// }
+
+pkgtype(kind: "executable")
