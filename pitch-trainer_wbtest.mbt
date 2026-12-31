@@ -108,3 +108,16 @@ test "evaluate PCM and count silence" {
     None => assert_true(false)
   }
 }
+
+///|
+test "reject suprarange tone instead of reporting subharmonic" {
+  assert_true(detect_pitch(sine(1500.0, 512), 8000) is None)
+  assert_true(detect_pitch(Array::make(512, 0.5), 8000) is None)
+}
+
+///|
+test "reject non-normalized samples" {
+  let samples = sine(440.0, 512)
+  samples[0] = 2.0
+  assert_true(detect_pitch(samples, 8000) is None)
+}

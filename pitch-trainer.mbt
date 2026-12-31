@@ -102,7 +102,9 @@ pub fn detect_pitch(samples : Array[Double], sample_rate : Int) -> Double? {
   if energy / n.to_double() < 0.000001 {
     return None
   }
-  let min_lag = sample_rate / 1000
+  // Search short periods as well to reject high-frequency tones instead of
+  // mistakenly reporting a subharmonic that falls inside the vocal range.
+  let min_lag = 2
   let max_allowed = sample_rate / 60
   let max_lag = if max_allowed < n / 2 { max_allowed } else { n / 2 }
   if max_lag <= min_lag + 1 {
@@ -137,6 +139,7 @@ pub fn detect_pitch(samples : Array[Double], sample_rate : Int) -> Double? {
       if frequency >= 60.0 && frequency <= 1000.0 {
         return Some(frequency)
       }
+      return None
     }
   }
   None
