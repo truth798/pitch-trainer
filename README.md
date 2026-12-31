@@ -114,7 +114,7 @@ GitHub Actions 自动执行 `moon check --deny-warn`、`moon build`、`moon test
 
 0.2.0 的 18 组测试全部通过。除标准音、偏高偏低、无效频率、静音、长音稳定性、练习比较及分帧评估外，新增超出音域的误判回归、MIDI 目标、可调容差、正确及异常 WAV 格式、合成 WAV 录音端到端验证。
 
-- [自动检查运行记录](https://github.com/truth798/pitch-trainer/actions/runs/52939449415)
+- [自动检查运行记录](https://github.com/truth798/pitch-trainer/actions/runs/52939681313)
 
 ## 范围与限制
 
@@ -128,19 +128,19 @@ MIT License。核心实现使用 MoonBit 标准库，无第三方运行时依赖
 
 ## 发布状态
 
-版本 **0.1.0 已发布至 Mooncakes**（2026-12-31）。仓库更新至 0.2.0，包含 WAV 解码、MIDI 音符目标、自定义容差和音域检测改进；0.2.0 发布待核验。
+版本 **0.1.0 已发布至 Mooncakes**（2026-12-31）。**0.2.0 已于北京时间 2026-12-31 17:29 发布并通过 `moon view` 核验**，包含 WAV 解码、MIDI 音符目标、自定义容差和音域检测改进。
 
 - [Mooncakes 包页面](https://mooncakes.io/docs/truth798/pitch-trainer)
 - [GitHub 源码](https://github.com/truth798/pitch-trainer)
 
-在另一个 MoonBit 项目中安装已发布的 0.1.0 基础版本（不包含上文 0.2.0 新增 API）：
+在另一个 MoonBit 项目中安装最新版本：
 
 ```bash
-moon add truth798/pitch-trainer@0.1.0
+moon add truth798/pitch-trainer@0.2.0
 ```
 
 查询版本：
 
 ```bash
-moon view truth798/pitch-trainer@0.1.0
+moon view truth798/pitch-trainer@0.2.0
 ```
