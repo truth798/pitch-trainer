@@ -11,7 +11,7 @@
 
 name = "truth798/pitch-trainer"
 
-version = "0.1.0"
+version = "0.2.0"
 
 readme = "README.md"
 
@@ -19,7 +19,7 @@ repository = "https://github.com/truth798/pitch-trainer"
 
 license = "MIT"
 
-keywords = [ ]
+keywords = [ "audio", "pitch", "vocal-training", "wav" ]
 
 preferred_target = "wasm"
 
